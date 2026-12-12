@@ -2,11 +2,22 @@
 
 Live site: https://mrwyhyy600-a11y.github.io/lolita-store/
 Admin panel: https://mrwyhyy600-a11y.github.io/lolita-store/admin/
+Backup mirrors: https://lolita.surge.sh and https://lolita-store.surge.sh
 
 The storefront and the panel are static files. All data (products, orders, reviews,
 settings, offers, sections, discount codes, admin PIN) lives in the Supabase project
 `lolita-store` (ref `wxacmjhfkadboyadbvkd`), so a new host or a redeploy never needs
-data re-entry.
+data re-entry. Only the 30-day device login resets per address.
+
+## Source files in src/
+
+GitHub's web uploader prefixes uploaded files with a counter, so the names carry
+numbers. The generator is the highest-numbered `*-build.py`; `2-admin.html` is the
+admin panel (single file, unchanged since upload).
+
+- `3-build.py` — current generator (2026-12-12, includes the hero/cart fixes below).
+  If it is missing, `1-build.py` is the earlier snapshot without those fixes.
+- `2-admin.html` — the admin panel.
 
 ## How publishing works
 
@@ -20,23 +31,26 @@ Actions tab → publish → Run workflow). It:
 3. writes its own `robots.txt` (allows crawling, disallows /admin) and `sitemap.xml`,
 4. publishes the folder to GitHub Pages.
 
-So the GitHub Pages site always mirrors the surge site, which stays live as a backup.
-
-## Source files
-
-- `src/1-build.py` — the generator that renders the storefront `index.html`.
-- `src/2-admin.html` — the admin panel (single file).
+So GitHub Pages always mirrors the surge site, which stays live as the backup.
 
 ## Redeploy after a change
 
-1. Edit `src/1-build.py` (or `src/2-admin.html`), then run `python3 src/1-build.py`
-   to regenerate `index.html`.
-2. Deploy the built folder to surge (this keeps both addresses alive and is what the
-   workflow mirrors): `surge <build-dir> lolita.surge.sh` and the same folder to
-   `lolita-store.surge.sh`.
-3. The push to `main` (or the manual "publish" workflow run) picks the change up and
-   publishes it to GitHub Pages. Re-running the workflow alone is enough to refresh
-   GitHub Pages from surge.
+1. Edit the generator or `2-admin.html`.
+2. Run the generator to regenerate `index.html`, then deploy the built folder to surge:
+   `surge <build-dir> lolita.surge.sh` and the same folder to `lolita-store.surge.sh`.
+3. Commit anything to `main` (or run the "publish" workflow manually). GitHub Pages
+   picks the change up from surge.
+
+## Fixes applied on 2026-12-12 (in 3-build.py)
+
+- `#hero-img[hidden]{display:none!important}` and `#ct-bar[hidden]{display:none!important}`
+  — the `img{display:block}` and `#ct-bar{display:flex}` rules were beating the `hidden`
+  attribute, which showed a broken hero image and an empty cart bar.
+- `.hero{padding:18px 20px 30px}` and the mobile `.hero{padding:8px 14px 22px}` — the
+  hero rule was zeroing the `.wrap` side padding, so the headline ran to the viewport
+  edge at 390px.
+- Cart bar: only shows when the cart has items, never prints a 0 total, and
+  `body.has-cart{padding-bottom:86px}` keeps it off the last row of products.
 
 ## SEO
 
