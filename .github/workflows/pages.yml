@@ -15,12 +15,18 @@ jobs:
     steps:
       - name: mirror the live build
         run: |
-          mkdir -p site
-          wget -q -r -np -nH -P site https://lolita.surge.sh/ || true
-          ls -la site
+          set -e
+          B=https://lolita.surge.sh
+          mkdir -p site/img site/admin
+          for f in index.html admin.html sitemap.xml robots.txt; do curl -sfL "$B/$f" -o "site/$f"; done
+          curl -sfL "$B/admin/" -o site/admin/index.html || true
+          grep -o 'img/[A-Za-z0-9._-]*\.\(jpg\|jpeg\|png\|webp\)' site/index.html | sort -u > list.txt
+          while read p; do curl -sfL "$B/$p" -o "site/$p" || echo "miss $p"; done < list.txt
+          echo "files: $(find site -type f | wc -l) images: $(ls site/img | wc -l)"
+          test -f site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site/lolita.surge.sh
+          path: site
   deploy:
     needs: build
     runs-on: ubuntu-latest
