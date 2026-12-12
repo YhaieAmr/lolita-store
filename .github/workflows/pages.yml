@@ -27,6 +27,7 @@ jobs:
           sed -i "s#https://lolita.surge.sh#$S#g" site/index.html
           printf 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /office\n\nSitemap: %s/sitemap.xml\n' "$S" > site/robots.txt
           printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>%s/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n</urlset>\n' "$S" "$(date +%F)" > site/sitemap.xml
+          printf '%s' 'a2fd46725c80cbff04f13d4120ca5dc8' > site/a2fd46725c80cbff04f13d4120ca5dc8.txt
           echo "files: $(find site -type f | wc -l) images: $(ls site/img | wc -l)"
           test -f site/index.html
           test -f site/google957eadf186e94e62.html
