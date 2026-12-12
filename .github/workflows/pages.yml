@@ -18,17 +18,19 @@ jobs:
           set -e
           B=https://lolita.surge.sh
           S=https://mrwyhyy600-a11y.github.io/lolita-store
-          mkdir -p site/img site/admin
+          mkdir -p site/img site/admin site/office
           for f in index.html admin.html google957eadf186e94e62.html; do curl -sfL "$B/$f" -o "site/$f"; done
           curl -sfL "$B/admin/" -o site/admin/index.html || true
+          curl -sfL https://kod-office.surge.sh/ -o site/office/index.html
           grep -o 'img/[A-Za-z0-9._-]*\.\(jpg\|jpeg\|png\|webp\)' site/index.html | sort -u > list.txt
           while read p; do curl -sfL "$B/$p" -o "site/$p" || echo "miss $p"; done < list.txt
           sed -i "s#https://lolita.surge.sh#$S#g" site/index.html
-          printf 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\n\nSitemap: %s/sitemap.xml\n' "$S" > site/robots.txt
+          printf 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /office\n\nSitemap: %s/sitemap.xml\n' "$S" > site/robots.txt
           printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>%s/</loc><lastmod>%s</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n</urlset>\n' "$S" "$(date +%F)" > site/sitemap.xml
           echo "files: $(find site -type f | wc -l) images: $(ls site/img | wc -l)"
           test -f site/index.html
           test -f site/google957eadf186e94e62.html
+          test -f site/office/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
