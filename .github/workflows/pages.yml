@@ -1,0 +1,32 @@
+name: publish
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: mirror the live build
+        run: |
+          mkdir -p site
+          wget -q -r -np -nH -P site https://lolita.surge.sh/ || true
+          ls -la site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/lolita.surge.sh
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
