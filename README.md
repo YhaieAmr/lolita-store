@@ -51,6 +51,11 @@ So GitHub Pages always mirrors the surge site, which stays live as the backup.
   edge at 390px.
 - Cart bar: only shows when the cart has items, never prints a 0 total, and
   `body.has-cart{padding-bottom:86px}` keeps it off the last row of products.
+- No-price models (kids, cardigan and coat): the cart bar, the cart total, the order
+  confirmation and the WhatsApp message all read "الإجمالي: N جنيه + قطع بالسعر على
+  واتساب" instead of silently showing only the priced part, and the panel order card
+  says the same. The flag is captured before the cart is emptied (`hadUnknown`), which
+  was the bug that kept the note off the confirmation screen.
 
 ## SEO
 
