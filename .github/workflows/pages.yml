@@ -17,7 +17,7 @@ jobs:
         run: |
           set -e
           B=https://lolita.surge.sh
-          S=https://mrwyhyy600-a11y.github.io/lolita-store
+          S=https://yhaieamr.github.io/lolita-store
           mkdir -p site/img site/admin site/office
           for f in index.html admin.html google957eadf186e94e62.html; do curl -sfL --retry 3 --retry-delay 2 --retry-all-errors "$B/$f" -o "site/$f"; done
           curl -sfL --retry 3 --retry-delay 2 --retry-all-errors "$B/admin/" -o site/admin/index.html || true
